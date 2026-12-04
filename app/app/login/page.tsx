@@ -2,25 +2,25 @@
 "use client";
 
 import { useState, FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
-    setSuccess("");
     setLoading(true);
 
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
-      setSuccess("تم تسجيل الدخول بنجاح. سيتم تجهيز لوحة التحكم في الخطوة التالية.");
+      router.push("/dashboard");
     } catch {
       setError("البريد الإلكتروني أو كلمة المرور غير صحيحة، أو الحساب غير موجود.");
     } finally {
@@ -29,50 +29,19 @@ export default function LoginPage() {
   }
 
   return (
-    <main
-      dir="rtl"
-      style={{
-        minHeight: "100vh",
-        display: "grid",
-        placeItems: "center",
-        padding: "24px",
-        background: "#f3f5f2",
-        fontFamily: "Cairo, sans-serif"
-      }}
-    >
-      <section
-        style={{
-          width: "100%",
-          maxWidth: "430px",
-          background: "#fff",
-          padding: "36px",
-          borderRadius: "20px",
-          boxShadow: "0 12px 40px rgba(20, 45, 40, 0.08)"
-        }}
-      >
-        <div style={{ textAlign: "center", marginBottom: "30px" }}>
-          <div style={{ fontSize: "38px", marginBottom: "10px" }}>🏫</div>
-          <h1 style={{ color: "#173f38", fontSize: "28px", margin: "0 0 8px" }}>
-            مدرستي
-          </h1>
-          <p style={{ color: "#777", margin: 0 }}>
-            منصة مدرسة بهتيم الثانوية بنين
-          </p>
+    <main dir="rtl" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24, background: "#f3f5f2", fontFamily: "Cairo, sans-serif" }}>
+      <section style={{ width: "100%", maxWidth: 430, background: "#fff", padding: 36, borderRadius: 20, boxShadow: "0 12px 40px rgba(20,45,40,.08)" }}>
+        <div style={{ textAlign: "center", marginBottom: 30 }}>
+          <div style={{ fontSize: 38 }}>🏫</div>
+          <h1 style={{ color: "#173f38", fontSize: 28 }}>مدرستي</h1>
+          <p style={{ color: "#777" }}>منصة مدرسة بهتيم الثانوية بنين</p>
         </div>
 
-        <h2 style={{ color: "#173f38", fontSize: "21px", marginBottom: "8px" }}>
-          تسجيل الدخول
-        </h2>
-
-        <p style={{ color: "#777", fontSize: "14px", marginBottom: "24px" }}>
-          أدخل بيانات حسابك للوصول إلى المنصة
-        </p>
+        <h2 style={{ color: "#173f38" }}>تسجيل الدخول</h2>
+        <p style={{ color: "#777", fontSize: 14 }}>أدخل بيانات حسابك للوصول إلى المنصة</p>
 
         <form onSubmit={handleLogin}>
-          <label style={{ display: "block", marginBottom: "8px", color: "#333" }}>
-            البريد الإلكتروني
-          </label>
-
+          <label>البريد الإلكتروني</label>
           <input
             type="email"
             required
@@ -83,10 +52,7 @@ export default function LoginPage() {
             style={inputStyle}
           />
 
-          <label style={{ display: "block", margin: "18px 0 8px", color: "#333" }}>
-            كلمة المرور
-          </label>
-
+          <label style={{ display: "block", marginTop: 18 }}>كلمة المرور</label>
           <input
             type="password"
             required
@@ -97,26 +63,20 @@ export default function LoginPage() {
             style={inputStyle}
           />
 
-          {error && (
-            <p style={{ color: "#c0392b", fontSize: "14px" }}>{error}</p>
-          )}
-
-          {success && (
-            <p style={{ color: "#18794e", fontSize: "14px" }}>{success}</p>
-          )}
+          {error && <p style={{ color: "#c0392b", fontSize: 14 }}>{error}</p>}
 
           <button
             type="submit"
             disabled={loading}
             style={{
               width: "100%",
-              marginTop: "24px",
-              padding: "14px",
+              marginTop: 24,
+              padding: 14,
               border: "none",
-              borderRadius: "10px",
-              background: loading ? "#78918a" : "#173f38",
+              borderRadius: 10,
+              background: "#173f38",
               color: "#fff",
-              fontSize: "16px",
+              fontSize: 16,
               fontWeight: "bold",
               cursor: loading ? "wait" : "pointer"
             }}
@@ -125,7 +85,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p style={{ textAlign: "center", color: "#999", fontSize: "12px", marginTop: "25px" }}>
+        <p style={{ textAlign: "center", color: "#999", fontSize: 12, marginTop: 25 }}>
           © مدرستي - مدرسة بهتيم الثانوية بنين
         </p>
       </section>
@@ -134,12 +94,13 @@ export default function LoginPage() {
 }
 
 const inputStyle = {
+  display: "block",
   width: "100%",
-  padding: "13px",
+  padding: 13,
+  marginTop: 8,
   border: "1px solid #ddd",
-  borderRadius: "9px",
-  fontSize: "15px",
-  outline: "none",
+  borderRadius: 9,
+  fontSize: 15,
   boxSizing: "border-box" as const,
   background: "#fff",
   color: "#222"
